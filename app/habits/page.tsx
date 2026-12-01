@@ -1,34 +1,30 @@
-import { Suspense } from 'react';
-import { auth } from '@/auth';
-import { logout } from '@/app/lib/actions';
-import { getCurrentUserId } from '@/app/lib/session';
+import { Suspense } from "react";
+import Link from "next/link";
+import { logout } from "@/app/lib/actions";
+import HabitList from "../ui/habits/habit-list";
 
 export default function Page() {
   return (
     <main className="mx-auto max-w-sm space-y-2 p-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">習慣</h1>
+        <Link
+          className="rounded-md bg-blue-600 px-3 py-1 text-sm text-white"
+          href="/habits/new"
+        >
+          + 追加
+        </Link>
+      </div>
+
       <Suspense fallback={<p>読み込み中…</p>}>
-        <UserInfo />
+        <HabitList />
       </Suspense>
 
       <form action={logout}>
-        <button type="submit" className="rounded-md border px-3 py-1 text-sm">
+        <button type="submit" className="text-sm text-grey-500 underline">
           ログアウト
         </button>
       </form>
     </main>
-  );
-}
-
-async function UserInfo() {
-  const session = await auth();
-  const userId = await getCurrentUserId();
-
-  return (
-    <>
-      <p>
-        ログイン中:{session?.user?.name}({session?.user?.email})
-      </p>
-      <p className="text-sm text-gray-500">id:{userId}</p>
-    </>
   );
 }
