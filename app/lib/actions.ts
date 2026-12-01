@@ -5,6 +5,9 @@ import { AuthError } from "next-auth";
 import { z } from "zod";
 import bcrypt from "bcrypt";
 import postgres from "postgres";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getCurrentUserId } from "./session";
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: "require" });
 
@@ -97,4 +100,60 @@ export async function signup(
 
 export async function logout() {
   await signOut({ redirectTo: "/login" });
+}
+
+//=======ここから習慣============
+
+const HabitSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: "習慣の名前を入力してください。" })
+    .max(100, { message: "100文字以内にしてください。" }),
+});
+
+export type HabitState = {
+  errors?: {
+    name?: string[];
+  };
+  message?: string | null;
+};
+
+export async function createHabit(
+  prevState: HabitState,
+  formData: FormData
+): Promise<HabitState> {
+  //① 今の人のid
+  const userId = await getCurrentUserId();
+
+  //② 入力チェック
+  const validated = HabitSchema.safeParse({
+    name: formData.get("name"),
+  });
+
+  if (!validated.success) {
+    return {
+      errors: validated.error.flatten().fieldErrors,
+      message: "入力内容を確認してください。",
+    };
+  }
+
+  const { name } = validated.data;
+
+  //③ 保存
+  try {
+    await sql`
+      insert into habits (user_id, name)
+      values (${ userId},${name})
+      `;
+  } catch (error) {
+    console.error("Database Error:", error);
+    return {
+      message: "習慣の読み込みに失敗しました。もう一度お試しください。",
+    };
+  }
+
+  //④一覧を作り直しえて、一覧に戻る。
+  revalidatePath("/habits");
+  redirect("/habits");
 }
