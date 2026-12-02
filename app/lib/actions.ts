@@ -144,7 +144,7 @@ export async function createHabit(
   try {
     await sql`
       insert into habits (user_id, name)
-      values (${ userId},${name})
+      values (${userId},${name})
       `;
   } catch (error) {
     console.error("Database Error:", error);
@@ -154,6 +154,44 @@ export async function createHabit(
   }
 
   //④一覧を作り直しえて、一覧に戻る。
+  revalidatePath("/habits");
+  redirect("/habits");
+}
+
+export async function updateHabit(
+  id: string,
+  prevState: HabitState,
+  formData: FormData
+): Promise<HabitState> {
+  const userId = await getCurrentUserId();
+
+  const validated = HabitSchema.safeParse({
+    name: formData.get("name"),
+  });
+
+  if (!validated.success) {
+    return {
+      errors: validated.error.flatten().fieldErrors,
+      message: "入力内容を確認してください。",
+    };
+  }
+
+  const { name } = validated.data;
+
+  try {
+    const result = await sql`
+    update habits
+    set name = ${name}
+    where id = ${id} and user_id = ${userId}
+    `;
+    if (result.count === 0) {
+      return { message: "この習慣は見つかりませんでした。" };
+    }
+  } catch (error) {
+    console.error("Database Error:", error);
+    return { message: "習慣の更新に失敗しました。もう一度お試しください。" };
+  }
+
   revalidatePath("/habits");
   redirect("/habits");
 }
