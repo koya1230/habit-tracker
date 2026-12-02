@@ -1,5 +1,6 @@
 import { fetchHabits } from "@/app/lib/data";
 import Link from "next/link";
+import DeleteHabitButton from "./delete-button";
 
 export default async function HabitList() {
   const habits = await fetchHabits();
@@ -20,12 +21,15 @@ export default async function HabitList() {
           key={habit.id}
         >
           <span> {habit.name} </span>
-          <Link
-            href={`/habits/${habit.id}/edit`}
-            className="text-sm text-blue-600 underline"
-          >
-            編集
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/habits/${habit.id}/edit`}
+              className="text-sm text-blue-600 underline"
+            >
+              編集
+            </Link>
+            <DeleteHabitButton id={habit.id} />
+          </div>
         </li>
       ))}
     </ul>

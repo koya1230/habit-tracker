@@ -2,7 +2,7 @@
 
 import { signIn, signOut } from "@/auth";
 import { AuthError } from "next-auth";
-import { z } from "zod";
+import { string, z } from "zod";
 import bcrypt from "bcrypt";
 import postgres from "postgres";
 import { revalidatePath } from "next/cache";
@@ -194,4 +194,24 @@ export async function updateHabit(
 
   revalidatePath("/habits");
   redirect("/habits");
+}
+
+export async function deleteHabit(id: string) {
+  const userId = await getCurrentUserId();
+
+  if (!z.uuid().safeParse(id).success) {
+    return;
+  }
+
+  try {
+    await sql`
+    delete from habits
+    where id = ${id} and user_id = ${userId}
+    `;
+  } catch (error) {
+    console.error("Database Error:", error);
+    throw new Error("習慣の削除に失敗しました。");
+  }
+
+  revalidatePath("/habits");
 }
