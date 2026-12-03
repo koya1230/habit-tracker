@@ -23,7 +23,7 @@ export default function EditHabitForm({habit}: {habit: Habit}) {
           type="text"
           id="name"
           name="name"
-          placeholder="{habit.name}"
+          placeholder={habit.name}
           required
           maxLength={100}
           className="mt-1 w-full rounded-md border border-grey-300 px-3 py-2"
