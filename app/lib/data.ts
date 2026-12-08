@@ -4,27 +4,40 @@ import { getCurrentUserId } from "./session";
 import { z } from "zod";
 import type { HabitWithCheck } from "./definitions";
 import { getToday } from "./date";
+import { calcStreak } from "./streak";
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: "require" });
 
-export async function fetchHabits() {
+type HabitRow = Habit & {
+  checked_today: boolean;
+  dates: string[];
+};
+
+export async function fetchHabits(): Promise<HabitWithCheck[]> {
   const userId = await getCurrentUserId();
   const today = getToday();
 
   try {
-    const habits = await sql<HabitWithCheck[]>`
+    const rows = await sql<HabitRow[]>`
             select
              h.id, h.user_id, h.name, h.created_at,
              exists (
              select 1 from checks c
              where c.habit_id = h.id and c.date = ${today}::date
-             ) as checked_today
-
+             ) as checked_today,
+            array(
+            select to_char(c.date, 'YYYY-MM-DD')
+            from checks c
+            where c.habit_id = h.id and c.date <= ${today}::date
+            ) as dates
             from habits h
             where h.user_id = ${userId}
             order by h.created_at ASC
         `;
-    return habits;
+    return rows.map(({ dates, ...habit }) => ({
+      ...habit,
+      streak: calcStreak(dates, today),
+    }));
   } catch (error) {
     console.error("Database Error:", error);
     throw new Error("習慣の取得に失敗しました。");

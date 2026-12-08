@@ -24,6 +24,9 @@ export default async function HabitList() {
           <div className="flex items-center gap-3">
           <CheckButton habitId={habit.id} checked={habit.checked_today} />
           <span>{habit.name}</span>
+          {habit.streak > 0 && (
+            <span className="text-sm text-orange-600">{habit.streak}日連続</span>
+          )}
           </div>
           <div className="flex items-center gap-3">
             <Link

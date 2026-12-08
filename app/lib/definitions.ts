@@ -14,4 +14,5 @@ export type Habit = {
 
 export type HabitWithCheck = Habit & {
   checked_today: boolean;
+  streak: number;
 };
