@@ -1,6 +1,7 @@
 import { fetchHabits } from "@/app/lib/data";
 import Link from "next/link";
 import DeleteHabitButton from "./delete-button";
+import CheckButton from "./check-button";
 
 export default async function HabitList() {
   const habits = await fetchHabits();
@@ -20,7 +21,10 @@ export default async function HabitList() {
           className="flex items-center justify-between px-3 py-2"
           key={habit.id}
         >
-          <span> {habit.name} </span>
+          <div className="flex items-center gap-3">
+          <CheckButton habitId={habit.id} checked={habit.checked_today} />
+          <span>{habit.name}</span>
+          </div>
           <div className="flex items-center gap-3">
             <Link
               href={`/habits/${habit.id}/edit`}

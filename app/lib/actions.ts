@@ -8,6 +8,7 @@ import postgres from "postgres";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "./session";
+import { getToday } from "./date";
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: "require" });
 
@@ -211,6 +212,40 @@ export async function deleteHabit(id: string) {
   } catch (error) {
     console.error("Database Error:", error);
     throw new Error("習慣の削除に失敗しました。");
+  }
+
+  revalidatePath("/habits");
+}
+
+export async function toggleCheck(habitId: string, checked: boolean) {
+  const userId = await getCurrentUserId();
+
+  if (!z.uuid().safeParse(habitId).success) {
+    return;
+  }
+
+  const today = getToday();
+
+  try {
+    if (checked) {
+      await sql`
+    delete from checks
+    where habit_id = ${habitId}
+      and date = ${today}::date
+      and habit_id in (select id from habits where user_id = ${userId})
+      `;
+    } else {
+      await sql`
+    insert into checks (habit_id, date)
+    select id, ${today}::date
+    from habits
+    where id = ${habitId} and user_id = ${userId}
+    on conflict (habit_id, date) do nothing
+    `;
+    }
+  } catch (error) {
+    console.error("Database Error:", error);
+    throw new Error("チェックの保存に失敗しました。");
   }
 
   revalidatePath("/habits");

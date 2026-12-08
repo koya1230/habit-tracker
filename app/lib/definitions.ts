@@ -11,3 +11,7 @@ export type Habit = {
   name: string;
   created_at: Date;
 };
+
+export type HabitWithCheck = Habit & {
+  checked_today: boolean;
+};
