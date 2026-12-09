@@ -16,3 +16,14 @@ export type HabitWithCheck = Habit & {
   checked_today: boolean;
   streak: number;
 };
+
+export type RecordHabit = {
+  id: string;
+  name: string;
+  checked: boolean;
+};
+
+export type DayRecord = {
+  date: string;
+  habits: RecordHabit[];
+};
