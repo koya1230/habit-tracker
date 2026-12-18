@@ -217,36 +217,53 @@ export async function deleteHabit(id: string) {
   revalidatePath("/habits");
 }
 
-export async function toggleCheck(habitId: string, checked: boolean) {
+export async function toggleCheck(
+  habitId: string,
+  date: string,
+  checked: boolean
+) {
+  console.log('toggleCheck:', habitId, date, checked);
   const userId = await getCurrentUserId();
 
   if (!z.uuid().safeParse(habitId).success) {
+    console.log('止まった:uuid');
+    return;
+  }
+  if (!z.iso.date().safeParse(date).success) {
+    console.log('止まった:date の形');
     return;
   }
 
   const today = getToday();
+  console.log('today:', today);
 
+  if (date > today) {
+    console.log('止まった:未来の日');
+    return;
+  }
   try {
     if (checked) {
       await sql`
     delete from checks
     where habit_id = ${habitId}
-      and date = ${today}::date
+      and date = ${date}::date
       and habit_id in (select id from habits where user_id = ${userId})
       `;
     } else {
       await sql`
     insert into checks (habit_id, date)
-    select id, ${today}::date
+    select id, ${date}::date
     from habits
     where id = ${habitId} and user_id = ${userId}
     on conflict (habit_id, date) do nothing
     `;
     }
-  } catch (error) {
+    console.log('SQL 実行した');
+  }
+  catch (error) {
     console.error("Database Error:", error);
     throw new Error("チェックの保存に失敗しました。");
   }
-
   revalidatePath("/habits");
+  revalidatePath("/records");
 }

@@ -1,5 +1,6 @@
 import { fetchRecords } from "@/app/lib/data";
 import { formatDate } from "@/app/lib/data";
+import CheckButton from "../habits/check-button";
 
 export default async function RecordList() {
     const records = await fetchRecords();
@@ -23,7 +24,7 @@ export default async function RecordList() {
                         </div>
                         <ul className="mt-2 space-y-1">
                             {day.habits.map((habit) => (
-                                <li key={habit.id} className="flex items-center gap-3"><span className="w-6 text-center">{habit.checked ? '✔︎' : '・'} </span>
+                                <li key={habit.id} className="flex items-center gap-3"><CheckButton habitId={habit.id} date={day.date} checked={habit.checked}/>
                                 <span>{habit.name} </span>
                                 </li>
                             ))}

@@ -2,12 +2,14 @@ import { toggleCheck } from "@/app/lib/actions";
 
 export default function CheckButton({
   habitId,
+  date,
   checked,
 }: {
   habitId: string;
+  date: string;
   checked: boolean;
 }) {
-  const toggleCheckWithId = toggleCheck.bind(null, habitId, checked);
+  const toggleCheckWithId = toggleCheck.bind(null, habitId, date, checked);
 
   return (
     <form action={toggleCheckWithId}>
